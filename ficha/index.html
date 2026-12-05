@@ -126,14 +126,18 @@ td small{display:block;color:var(--muted);font-size:12px}
 .back{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
 @media (max-width:980px){.pr{grid-template-columns:1fr 1fr}.det{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.form{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.pr{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.f.w2{grid-column:auto}.flags{grid-template-columns:1fr}}
+.kp-hd{display:flex!important;gap:16px;align-items:center}.kp-av{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.25)}@media(max-width:420px){.kp-av{width:56px;height:56px}}
 .kp-erro{text-align:center;padding:48px 16px}
 .kp-foot{text-align:center;font-size:12px;color:var(--muted);padding:0 16px 40px}
 </style>
 </head><body>
-<header class="band"><div class="in" style="padding-block:24px 22px">
-  <p class="eb">Imobiliária KP</p>
+<header class="band"><div class="in kp-hd" style="padding-block:24px 22px">
+  <img class="kp-av" src="img/kp.jpg" alt="Kleverson Passos, Imobiliária KP" width="72" height="72">
+  <div style="display:grid;gap:6px;min-width:0">
+  <p class="eb">Imobiliária KP · Kleverson Passos</p>
   <h1>Ficha para o contrato</h1>
   <p class="lead">Imobiliária KP · seus dados para o contrato de compra e venda</p>
+  </div>
 </div></header>
 <main><div class="wrap">
 <section id="v-nova" hidden><div class="card kp-erro"><h2>Link incompleto</h2><p class="sub">Este link de ficha não está completo. Peça ao seu corretor da Imobiliária KP para mandar o link de novo.</p></div></section>
