@@ -175,14 +175,19 @@ td small{display:block;color:var(--muted);font-size:12px}
       <div class="f w3 grp-h">Documentos</div>
       <div class="f w3"><p class="sub" style="margin:0" id="fi-pz"></p><div class="flags" id="fi-docs"></div></div>
       <div class="f w3"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--fg)"><input type="checkbox" id="fi-lgpd" style="width:18px;height:18px;flex:none"> Autorizo a Imobiliária KP a usar estes dados e documentos somente para elaborar e registrar o contrato deste negócio (LGPD).</label></div>
-      <div class="f w3"><div class="row"><button class="btn pri" type="submit">Gerar ficha</button><p class="msg" id="fi-msg"></p></div></div>
+      <div class="f w3"><div class="row"><button class="btn pri" type="submit">Enviar ficha</button><p class="msg" id="fi-msg"></p></div></div>
     </form>
   </div>
 </section>
 <section id="v-fres" hidden>
-  <div class="card">
-    <h2>Ficha pronta</h2>
-    <p class="sub">Falta um passo: mande esta mensagem para o seu corretor da KP pelo WhatsApp. Nada fica guardado nesta página.</p>
+  <div class="card" id="fres-ok">
+    <h2>Recebemos seus dados ✓</h2>
+    <p class="sub">Obrigado! Sua ficha foi enviada para a Imobiliária KP. Se ainda faltar algum documento, use os botões <b>Enviar arquivo</b> da página anterior. Pode fechar esta página.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="fres-back2" type="button">Voltar à ficha</button></div>
+  </div>
+  <div class="card" id="fres-fb" hidden>
+    <h2>Quase lá</h2>
+    <p class="sub">Não conseguimos enviar automaticamente (verifique a internet). Mande esta mensagem para o seu corretor da KP pelo WhatsApp:</p>
     <textarea id="fres-txt" class="sel" rows="8" style="width:100%;font-size:13px;font-family:ui-monospace,Menlo,monospace" readonly></textarea>
     <div class="row" style="margin-top:12px"><a class="btn pri" id="fres-wa" target="_blank" rel="noopener">Abrir o WhatsApp</a><button class="btn" id="fres-copy" type="button">Copiar mensagem</button><button class="btn" id="fres-back" type="button">Voltar e corrigir</button><span class="msg" id="fres-msg"></span></div>
   </div>
@@ -200,6 +205,7 @@ function cnpjOk(d){if(d.length!==14||/^(\d)\1+$/.test(d))return false; const c=n
 /* Ficha do contrato (05/12/2026): o Painel do Corretor gera o link #ficha-<hex> com venda, papel e nome.
    O cliente preenche e devolve um código KC1. ao corretor, que importa no Painel. Nada fica salvo aqui. */
 (function(){
+  const HOOK='https://hooks.zapier.com/hooks/catch/29518926/eNcBp4Z6FWSPr6WX/';
   let F=null;
   function ler(){const h=(location.hash||'').slice(1); const m=h.match(/^ficha-([A-Za-z0-9]+)-(c|v)-(\d+)-([a-z0-9]+)(?:-([A-Za-z0-9_-]+))?$/); if(!m)return null; return {im:m[1].toUpperCase(),pa:m[2]==='v'?'vendedor':'comprador',i:+m[3],v:m[4],n:'',c:'',pz:m[5]?'https://imobiliariakpcombr-my.sharepoint.com/:f:/g/personal/arthur_fernandes_imobiliariakp_com_br/'+m[5]:''};}
   const DOCS={pf:[['id','RG e CPF (ou CNH)'],['res','Comprovante de residência recente']],pj:[['cs','Contrato social e última alteração'],['cnpj','Cartão CNPJ'],['rep','RG e CPF de quem assina pela empresa'],['proc','Procuração, se quem assina não for sócio']]};
@@ -219,8 +225,14 @@ function cnpjOk(d){if(d.length!==14||/^(\d)\1+$/.test(d))return false; const c=n
     if(pj)Object.assign(p,{repNome:g('fi-rn'),repDoc:digits(g('fi-rd')),repCargo:g('fi-rc')}); else Object.assign(p,{nac:g('fi-nac'),ec:g('fi-ec'),regime:/Casad/.test(g('fi-ec'))?g('fi-reg'):'',prof:g('fi-prof'),rg:g('fi-rg'),rgOrg:g('fi-rgo')}, /Casad|União/.test(g('fi-ec'))?{cjNome:g('fi-cn'),cjDoc:digits(g('fi-cd')),cjNac:g('fi-cnac'),cjProf:g('fi-cp'),cjRg:g('fi-crg')}:{});
     const out={v:F.v,i:F.i,pa:F.pa,p,docs:[...document.querySelectorAll('#fi-docs input:checked')].map(i=>i.value),em:new Date().toISOString()}; if(F.pa==='vendedor')out.conta={titular:g('fi-bt'),titDoc:digits(g('fi-btd')),banco:g('fi-bb'),ag:g('fi-ba'),conta:g('fi-bc'),pix:g('fi-bp')};
     const t=`*Ficha para o contrato · ${F.im||''}*\n${F.pa==='vendedor'?'Vendedor':'Comprador'}: ${p.nome}\nDocumentos enviados: ${out.docs.length}\n\nCódigo para o Painel do Corretor KP:\n${enc(out)}`;
-    $('fres-txt').value=t; $('fres-wa').href='https://wa.me/?text='+encodeURIComponent(t); $('v-ficha').hidden=true; $('v-fres').hidden=false; $('fres-msg').textContent=''; scrollTo(0,0);});
+    $('fres-txt').value=t; $('fres-wa').href='https://wa.me/?text='+encodeURIComponent(t); $('fres-msg').textContent='';
+    const btn=ev.submitter||document.querySelector('#fi button[type=submit]'); if(btn){btn.disabled=true; btn.textContent='Enviando…';}
+    const fid=(F.v+'-'+F.pa+'-'+Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g,'');
+    const fim=ok=>{if(btn){btn.disabled=false; btn.textContent='Enviar ficha';} $('fres-ok').hidden=!ok; $('fres-fb').hidden=ok; $('v-ficha').hidden=true; $('v-fres').hidden=false; scrollTo(0,0);};
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),15000);
+    fetch(HOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({id:fid,code:enc(out)}).toString(),signal:ctl.signal}).then(()=>{clearTimeout(to); fim(true);}).catch(()=>{clearTimeout(to); fim(false);});});
   $('fres-back').addEventListener('click',()=>{$('v-fres').hidden=true; $('v-ficha').hidden=false;});
+  $('fres-back2').addEventListener('click',()=>{$('v-fres').hidden=true; $('v-ficha').hidden=false;});
   $('fres-copy').addEventListener('click',()=>{const t=$('fres-txt'), m=$('fres-msg'); const fb=()=>{t.focus(); t.select(); m.textContent='Texto selecionado: copie com Ctrl+C (ou Cmd+C).';}; try{navigator.clipboard.writeText(t.value).then(()=>{m.textContent='Mensagem copiada. Cole no WhatsApp do seu corretor.';},fb);}catch(_){fb();}});
   if(!abre())addEventListener('hashchange',()=>abre()); else addEventListener('hashchange',()=>abre());
 })();
