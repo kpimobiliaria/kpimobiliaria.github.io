@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta KP · Imobiliária KP</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F7F6F3; --surface:#FFFFFF; --fg:#1F1E1C; --muted:#6B6960; --line:#E3E1DA; --soft:#EFEEE9;
+  --navy:#1F1E1C; --on-navy:#F7F6F3; --gold:#3B6FD8; --gold-ink:#3B6FD8; --sel:#1F1E1C; --on-sel:#F7F6F3;
+  --good:#2F9E6A; --good-bg:rgba(47,158,106,.14); --bad:#D1503F; --bad-bg:rgba(209,80,63,.13); --warn:#C98A1B; --warn-bg:rgba(201,138,27,.16);
+  --display:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1C1B19; --surface:#262522; --fg:#ECEBE6; --muted:#A19F97; --line:#3A3934; --soft:#2F2E2B;
+  --navy:#ECEBE6; --on-navy:#1C1B19; --gold:#6E97EA; --gold-ink:#6E97EA; --sel:#ECEBE6; --on-sel:#1C1B19;
+  --good:#4FBF8A; --good-bg:rgba(79,191,138,.16); --bad:#E8735F; --bad-bg:rgba(232,115,95,.16); --warn:#E2A93F; --warn-bg:rgba(226,169,63,.16); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C1B19; --surface:#262522; --fg:#ECEBE6; --muted:#A19F97; --line:#3A3934; --soft:#2F2E2B;
+  --navy:#ECEBE6; --on-navy:#1C1B19; --gold:#6E97EA; --gold-ink:#6E97EA; --sel:#ECEBE6; --on-sel:#1C1B19;
+  --good:#4FBF8A; --good-bg:rgba(79,191,138,.16); --bad:#E8735F; --bad-bg:rgba(232,115,95,.16); --warn:#E2A93F; --warn-bg:rgba(226,169,63,.16); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14.5px;line-height:1.5}
+.band{background:var(--navy);color:var(--on-navy);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band .in{max-width:1180px;margin:0 auto;padding-block:24px 0;display:grid;gap:6px}
+.eb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy);opacity:.55;font-weight:600;margin:0}
+h1{font-family:var(--body);font-weight:600;font-size:clamp(24px,4vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--on-navy);opacity:.72;max-width:76ch}
+.card{border-radius:12px!important}
+.btn{font-size:13px!important;border-radius:8px!important;padding:8px 14px}
+.edit-box{display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.edit-box b{font-size:13.5px}
+nav.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav.tabs a{color:#C9CFDA;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;font-size:14px;white-space:nowrap}
+nav.tabs a[aria-current="page"]{background:var(--bg);color:var(--fg)}
+nav.tabs a:focus-visible{outline:2px solid #C9A55C}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;display:grid;gap:18px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:10px 14px;font-size:13.5px;margin:0}
+.note.err{border-left-color:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.card h2{margin:0 0 4px;font-size:17px}
+.card h3{margin:0 0 8px;font-size:14px;letter-spacing:.02em}
+.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.kpi b{font-family:var(--display);font-size:32px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--sel);color:var(--on-sel);border-color:var(--sel)}
+.btn.sm{font-size:12.5px;padding:5px 10px}
+.btn.dng{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.f input:focus-visible,.f select:focus-visible,.f textarea:focus-visible,.sel:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.sel,.f input,.f select,.f textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.sel{width:auto}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+.f{display:grid;gap:4px;min-width:0}
+.f.w2{grid-column:span 2}.f.w3{grid-column:1/-1}
+.f label,.lbl{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.f small{color:var(--muted);font-size:12px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tbody tr.clk{cursor:pointer}
+tbody tr.clk:hover td{background:var(--soft)}
+td small{display:block;color:var(--muted);font-size:12px}
+.pill{display:inline-block;font-weight:600;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--fg)}
+.pill.g{background:var(--good-bg);color:var(--good)}.pill.r{background:var(--bad-bg);color:var(--bad)}.pill.w{background:var(--warn-bg);color:var(--warn)}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;min-width:90px}
+.prog i{display:block;height:100%;background:var(--gold)}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--fg);font-size:16px;margin-bottom:4px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.step{flex:1 0 108px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);font-size:12.5px;cursor:pointer;text-align:left;color:var(--fg);font-family:inherit}
+.step b{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.step.done{background:var(--good-bg);border-color:transparent}
+.step.cur{border:2px solid var(--gold)}
+.step.skip{opacity:.5}
+.step.view{box-shadow:0 0 0 2px var(--soft) inset}
+.det{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.side{display:grid;gap:18px}
+.ck{display:grid;gap:2px}
+.ck .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ck .it:first-child{border-top:0}
+.ck .grp{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);padding:12px 0 2px}
+.ck input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.ck .it.na span{text-decoration:line-through;color:var(--muted)}
+.ck .it small{color:var(--muted);font-size:12px;display:block}
+.na-b{font:inherit;font-size:11.5px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:4px;padding:2px 7px;cursor:pointer}
+.na-b[aria-pressed=true]{background:var(--soft);color:var(--fg)}
+.gate{border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.gate.ok{background:var(--good-bg);color:var(--good)}
+.gate.no{background:var(--soft);color:var(--muted)}
+.gate.bad{background:var(--bad-bg);color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.kv dd.t{font-weight:700}
+.env{border-top:1px solid var(--line);padding:9px 0;display:grid;gap:4px}
+.env:first-of-type{border-top:0}
+.env .row{gap:6px}
+.hist{display:grid;gap:8px;font-size:13px;max-height:320px;overflow:auto}
+.hist div{border-left:2px solid var(--line);padding-left:10px}
+.hist small{color:var(--muted);display:block;font-size:11.5px}
+.flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:13.5px}
+.flags label{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:400;letter-spacing:0;color:var(--fg)}
+.flags input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
+.pr{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.grp-h{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.pt{display:grid;gap:3px;font-size:13.5px;padding:8px 0;border-top:1px solid var(--line)}.pt:first-of-type{border-top:0}.pt b{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pt span{user-select:all}.pt small{color:var(--bad);font-size:12px}
+.pcr{display:grid;grid-template-columns:110px minmax(0,1fr) 160px auto;gap:8px;align-items:center}.pcr input,.pcr select{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%}
+@media (max-width:560px){.pcr{grid-template-columns:90px minmax(0,1fr)}}
+.msg{font-size:13px;color:var(--muted);min-height:1.2em;margin:0}
+#fi-docs{grid-template-columns:minmax(0,1fr)}.fidoc{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.fidoc label{flex:1}
+.msg.err{color:var(--bad)}
+.risk{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600}
+.pend{background:var(--bad-bg);border-radius:8px;padding:12px;display:grid;gap:8px}
+.pend b{color:var(--bad)}
+.h-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.h-top h2{font-family:var(--display);font-size:30px;line-height:1.05;margin:0;font-weight:600}
+.back{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+@media (max-width:980px){.pr{grid-template-columns:1fr 1fr}.det{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.form{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pr{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.f.w2{grid-column:auto}.flags{grid-template-columns:1fr}}
+.kp-logo{height:44px;width:auto;display:block}@media(max-width:420px){.kp-logo{height:36px}}
+.band{background:#1F1E1C!important;color:#F2EEE6!important}.band h1,.band .lead,.band .eb{color:#F2EEE6!important}
+</style>
+</head><body>
+<header class="band"><div class="in" style="padding-block:22px 22px;gap:14px">
+  <img class="kp-logo" src="../ficha/img/kp-mark.png" alt="KP Imobiliária" width="60" height="44">
+  <div style="display:grid;gap:6px;min-width:0">
+  <p class="eb">Imobiliária KP · Corretores</p>
+  <h1>Proposta KP</h1>
+  <p class="lead">Preencha a proposta aceita pelo cliente e clique em Enviar proposta. Ela entra no Painel e vai para o ZapSign: o Arthur assina primeiro, depois o cliente.</p>
+  </div>
+</div></header>
+<main><div class="wrap">
+<section id="v-nova">
+  <div class="card">
+    <h2>Nova proposta</h2>
+    <p class="sub">Preencha os dados da proposta combinada com o cliente. Só nome e telefone das partes são obrigatórios; com CPF e e-mail a proposta já sai pronta para o ZapSign. Nada fica salvo nesta página: no fim, você manda a proposta para o Arthur no WhatsApp.</p>
+    <div class="edit-box"><b>Precisa corrigir uma proposta que já mandou?</b><span class="sub" style="margin:0">Cole aqui a mensagem que você enviou ao Arthur (ou só o código que começa com KP1.). O formulário volta preenchido para você editar e gerar a versão corrigida.</span><textarea id="ed-txt" class="sel" rows="2" style="width:100%" placeholder="Cole a mensagem ou o código KP1."></textarea><div class="row"><button type="button" class="btn sm" id="ed-go">Editar esta proposta</button><span class="msg" id="ed-msg"></span></div></div>
+    <form id="fm" class="form" novalidate>
+      <div class="f"><label for="f-imovel">Código do imóvel no Flip</label><input id="f-imovel" required placeholder="AP0483"></div>
+      <div class="f w2"><label for="f-desc">Imóvel</label><input id="f-desc" placeholder="Apartamento 3 quartos, Praia do Canto"></div>
+      <div class="f"><label for="f-valor">Valor de venda (R$)</label><input id="f-valor" inputmode="decimal" required placeholder="2.290.000"></div>
+      <div class="f"><label for="f-pag">Pagamento</label><select id="f-pag"><option>À vista</option><option>Financiamento</option><option>Permuta</option><option>Parcelado com o vendedor</option></select></div>
+      <div class="f"><label for="f-aceite">Data da proposta</label><input id="f-aceite" type="date" required></div>
+      <div class="f"><label for="f-tipo">Tipo de venda</label><select id="f-tipo"><option>Imóvel de terceiros</option><option>Lançamento de construtora</option></select></div>
+      <div class="f w2"><label for="f-end">Endereço do imóvel</label><input id="f-end" placeholder="Rua, número, unidade, bairro, Vitória/ES"></div>
+      <div class="f"><label for="f-mat">Matrícula e cartório (se souber)</label><input id="f-mat" placeholder="Mat. 12.345, 1º RI de Vitória"></div>
+      <div class="f"><label for="f-sinal">Sinal (R$)</label><input id="f-sinal" inputmode="decimal" placeholder="229.000"></div>
+      <div class="f"><label for="f-val">Validade da proposta (dias)</label><input id="f-val" inputmode="numeric" value="15"></div>
+      <div class="f w3"><label for="f-cond">Condições de pagamento e demais condições</label><textarea id="f-cond" rows="3" placeholder="Sinal de R$ 229.000 em até 5 dias após a conferência dos documentos; saldo de R$ 2.061.000 na assinatura da escritura. Imóvel entregue desocupado, com os armários planejados."></textarea><small>Entra no PDF da proposta como está escrito.</small></div>
+      <div class="f w3 grp-h">Comprador</div>
+      <div class="pr"><div class="f"><label for="f-comp">Nome *</label><input id="f-comp" required autocomplete="off"></div>
+      <div class="f"><label for="f-ctel">Telefone *</label><input id="f-ctel" inputmode="tel" placeholder="(27) 99999-9999" autocomplete="off"></div>
+      <div class="f"><label for="f-cmail">E-mail</label><input id="f-cmail" type="email" autocomplete="off"></div>
+      <div class="f"><label for="f-ccpf">CPF ou CNPJ</label><input id="f-ccpf" inputmode="numeric" autocomplete="off"></div></div>
+      <div class="f w3 grp-h">Vendedor</div>
+      <div class="pr"><div class="f"><label for="f-vend">Nome *</label><input id="f-vend" required autocomplete="off"></div>
+      <div class="f"><label for="f-vtel">Telefone *</label><input id="f-vtel" inputmode="tel" placeholder="(27) 99999-9999" autocomplete="off"></div>
+      <div class="f"><label for="f-vmail">E-mail</label><input id="f-vmail" type="email" autocomplete="off"></div>
+      <div class="f"><label for="f-vcpf">CPF ou CNPJ</label><input id="f-vcpf" inputmode="numeric" autocomplete="off"></div></div>
+      <div class="f w3 grp-h">Corretores e comissão</div>
+      <div class="f"><label for="f-cor">Corretor da venda</label><select id="f-cor" required></select></div>
+      <div class="f"><label for="f-parc">Corretor parceiro (se houver)</label><input id="f-parc" list="dl-parc" autocomplete="off" placeholder="Corretor da KP ou parceiro externo"><datalist id="dl-parc"></datalist><small>Escolha da lista ou digite o nome do parceiro de fora da KP</small></div>
+      <div class="f"><label for="f-pct">Comissão (% do valor)</label><select id="f-pct"><option value="5">5%</option><option value="4">4%</option><option value="6">6%</option></select></div>
+      <div class="f"><label for="f-cat">Parte do corretor (% da comissão)</label><select id="f-cat"><option value="30">Bronze · 30%</option><option value="40" selected>Prata · 40%</option><option value="45">Ouro · 45%</option><option value="50">Black · 50%</option></select><small id="f-cat-h">Preenchida pela categoria do corretor</small></div>
+      <div class="f"><label for="f-ppct">Parte do parceiro (% da comissão)</label><input id="f-ppct" inputmode="decimal" placeholder="0"><small>Combinada por escrito antes da proposta</small></div>
+      <div class="f"><label for="f-quando">Cobrança da comissão</label><select id="f-quando"><option>Na assinatura do contrato</option><option>Na escritura</option><option>Personalizado</option></select></div>
+      <div class="f w3" id="pc-box" hidden><span class="lbl">Forma combinada na negociação (parcelas da comissão)</span>
+        <div id="pc-rows" style="display:grid;gap:8px"></div>
+        <div class="row"><button type="button" class="btn sm" id="pc-add">Adicionar parcela</button><button type="button" class="btn sm" id="pc-5050">50% contrato / 50% escritura</button><span class="msg" id="pc-sum"></span></div></div>
+      <div class="f w3"><label for="f-cdesc">Descrição da comissão</label><textarea id="f-cdesc" rows="2" placeholder="Comissão de 5% (R$ 114.500) paga pelo vendedor: 50% na assinatura do contrato e 50% na escritura, direto à KP e ao corretor, cada um com sua nota."></textarea><small>Vai no item Intermediação e comissão do PDF, no lugar do texto automático. Em branco, o PDF usa o texto montado com o percentual e as parcelas.</small></div>
+      <div class="f w3"><span class="lbl">Marque se a venda tiver algum destes pontos</span><div class="flags" id="f-flags"></div></div>
+      <div class="f w3"><label for="f-obs">Observações</label><textarea id="f-obs" rows="2"></textarea></div>
+      <div class="f w3"><div class="row"><button class="btn pri" type="submit" id="fm-go">Enviar proposta</button><button class="btn" type="button" id="fm-clear">Limpar</button><p class="msg" id="fm-msg"></p></div></div>
+    </form>
+  </div>
+</section>
+<section id="v-res" hidden>
+  <div class="card" id="res-ok" hidden style="margin-bottom:14px">
+    <h2>Proposta enviada ✓</h2>
+    <p class="sub" style="margin:0">Ela entra sozinha no Painel do Corretor (em até 1 hora, das 8h às 20h) e vai para o ZapSign: o Arthur assina primeiro e, depois da assinatura dele, o comprador recebe por e-mail. Os links de assinatura chegam no seu e-mail e ficam no Painel. Não precisa mandar nada pelo WhatsApp.</p>
+  </div>
+  <div class="card" id="res-fb">
+    <h2>Proposta pronta</h2>
+    <p class="sub" id="res-fbt">Falta um passo: copie a mensagem e mande para o Arthur no WhatsApp, (27) 98152-6000. Ele registra a venda no sistema da KP e sobe a proposta no ZapSign, assinando primeiro.</p>
+    <textarea id="res-txt" class="sel" rows="12" style="width:100%;font-size:13px;font-family:ui-monospace,Menlo,monospace" readonly></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="res-copy">Copiar mensagem</button><button class="btn" id="res-pdf" hidden>Baixar PDF da proposta</button><button class="btn" id="res-back">Voltar e editar</button><button class="btn" id="res-new">Nova proposta</button><span class="msg" id="res-msg"></span></div>
+  </div>
+</section>
+<section id="v-ficha" hidden>
+  <div class="card">
+    <h2 id="fi-t">Ficha para o contrato</h2>
+    <p class="sub" id="fi-s"></p>
+    <form id="fi" class="form" novalidate>
+      <div class="f"><label for="fi-tipo">Você é</label><select id="fi-tipo"><option value="pf">Pessoa física</option><option value="pj">Empresa (pessoa jurídica)</option></select></div>
+      <div class="f w2"><label for="fi-nome" id="fi-nome-l">Nome completo *</label><input id="fi-nome" autocomplete="off"></div>
+      <div class="f"><label for="fi-doc" id="fi-doc-l">CPF *</label><input id="fi-doc" inputmode="numeric" autocomplete="off"></div>
+      <div class="f fi-pf"><label for="fi-nac">Nacionalidade</label><input id="fi-nac" placeholder="brasileiro(a)"></div>
+      <div class="f fi-pf"><label for="fi-ec">Estado civil</label><select id="fi-ec"><option value="">Selecione…</option><option>Solteiro(a)</option><option>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Separado(a)</option><option>Viúvo(a)</option></select></div>
+      <div class="f fi-pf fi-cas"><label for="fi-reg">Regime de bens</label><select id="fi-reg"><option value="">Selecione…</option><option>Comunhão parcial de bens</option><option>Comunhão universal de bens</option><option>Separação total de bens</option><option>Participação final nos aquestos</option></select></div>
+      <div class="f fi-pf"><label for="fi-prof">Profissão</label><input id="fi-prof"></div>
+      <div class="f fi-pf"><label for="fi-rg">RG</label><input id="fi-rg"></div>
+      <div class="f fi-pf"><label for="fi-rgo">Órgão emissor / UF</label><input id="fi-rgo" placeholder="SSP/ES"></div>
+      <div class="f w3"><label for="fi-end" id="fi-end-l">Endereço completo, com CEP</label><input id="fi-end" autocomplete="off"></div>
+      <div class="f"><label for="fi-mail">E-mail *</label><input id="fi-mail" type="email" autocomplete="off"></div>
+      <div class="f"><label for="fi-tel">Telefone / WhatsApp</label><input id="fi-tel" inputmode="tel" autocomplete="off"></div>
+      <div class="f w3 grp-h fi-pj">Quem assina pela empresa</div>
+      <div class="f fi-pj"><label for="fi-rn">Nome do representante</label><input id="fi-rn"></div>
+      <div class="f fi-pj"><label for="fi-rd">CPF do representante</label><input id="fi-rd" inputmode="numeric"></div>
+      <div class="f fi-pj"><label for="fi-rc">Cargo</label><input id="fi-rc" placeholder="sócio-administrador"></div>
+      <div class="f w3 grp-h fi-cj">Cônjuge ou companheiro(a): assina o contrato junto</div>
+      <div class="f w2 fi-cj"><label for="fi-cn">Nome completo</label><input id="fi-cn"></div>
+      <div class="f fi-cj"><label for="fi-cd">CPF</label><input id="fi-cd" inputmode="numeric"></div>
+      <div class="f fi-cj"><label for="fi-cnac">Nacionalidade</label><input id="fi-cnac"></div>
+      <div class="f fi-cj"><label for="fi-cp">Profissão</label><input id="fi-cp"></div>
+      <div class="f fi-cj"><label for="fi-crg">RG</label><input id="fi-crg"></div>
+      <div class="f w3 grp-h fi-vd">Conta para receber os pagamentos (em nome do vendedor)</div>
+      <div class="f w2 fi-vd"><label for="fi-bt">Titular da conta</label><input id="fi-bt"></div>
+      <div class="f fi-vd"><label for="fi-btd">CPF/CNPJ do titular</label><input id="fi-btd" inputmode="numeric"></div>
+      <div class="f fi-vd"><label for="fi-bb">Banco</label><input id="fi-bb"></div>
+      <div class="f fi-vd"><label for="fi-ba">Agência</label><input id="fi-ba"></div>
+      <div class="f fi-vd"><label for="fi-bc">Conta corrente</label><input id="fi-bc"></div>
+      <div class="f fi-vd"><label for="fi-bp">Pix</label><input id="fi-bp"></div>
+      <div class="f w3 grp-h">Documentos</div>
+      <div class="f w3"><p class="sub" style="margin:0" id="fi-pz"></p><div class="flags" id="fi-docs"></div></div>
+      <div class="f w3"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--fg)"><input type="checkbox" id="fi-lgpd" style="width:18px;height:18px;flex:none"> Autorizo a Imobiliária KP a usar estes dados e documentos somente para elaborar e registrar o contrato deste negócio (LGPD).</label></div>
+      <div class="f w3"><div class="row"><button class="btn pri" type="submit">Gerar ficha</button><p class="msg" id="fi-msg"></p></div></div>
+    </form>
+  </div>
+</section>
+<section id="v-fres" hidden>
+  <div class="card">
+    <h2>Ficha pronta</h2>
+    <p class="sub">Falta um passo: mande esta mensagem para o seu corretor da KP pelo WhatsApp. Nada fica guardado nesta página.</p>
+    <textarea id="fres-txt" class="sel" rows="8" style="width:100%;font-size:13px;font-family:ui-monospace,Menlo,monospace" readonly></textarea>
+    <div class="row" style="margin-top:12px"><a class="btn pri" id="fres-wa" target="_blank" rel="noopener">Abrir o WhatsApp</a><button class="btn" id="fres-copy" type="button">Copiar mensagem</button><button class="btn" id="fres-back" type="button">Voltar e corrigir</button><span class="msg" id="fres-msg"></span></div>
+  </div>
+</section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CORRETORES=['Kleverson Passos',...['Pamela Rossow','Vitor Gava','Vitor Pereira Quarto','Henrique Cola','Pedro Bonatto','Marcelo Oliveira','Simone Lucio','Dani Gomes','Isabella Arruda','Camila Bonesi','Lauro Laperrière','Patrícia Henriques','Thamires Coelho','Marlon Vianna'].sort((a,b)=>a.localeCompare(b,'pt-BR'))];
+function corOpts(id,first,val){const el=$(id); if(el&&el.tagName==='INPUT'){const dl=$(el.getAttribute('list')); if(dl)dl.innerHTML=CORRETORES.map(c=>`<option value="${esc(c)}">`).join(''); el.value=val||''; return;}const list=val&&!CORRETORES.includes(val)?[...CORRETORES,val]:CORRETORES; $(id).innerHTML=`<option value="">${first}</option>`+list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(''); $(id).value=val||'';}
+corOpts('f-cor','Escolha o corretor'); corOpts('f-parc','Sem parceiro');
+/* categoria de cada corretor (Painel de gestão): 30 Bronze, 40 Prata, 45 Ouro, 50 Black */
+const CAT={'Isabella Arruda':30,'Henrique Cola':30,'Thamires Coelho':30,'Simone Lucio':30,'Marlon Vianna':40,'Marcelo Oliveira':40,'Patrícia Henriques':40,'Lauro Laperrière':45,'Dani Gomes':40,'Camila Bonesi':40,'Pedro Bonatto':40,'Pamela Rossow':45,'Vitor Pereira Quarto':40,'Vitor Gava':40};
+const CATN={30:'Bronze',40:'Prata',45:'Ouro',50:'Black'};
+const MOMENTOS=['Na assinatura da proposta','No pagamento do sinal','Na assinatura do contrato','Na liberação do financiamento','Na escritura','No registro','Na entrega das chaves','Em data combinada'];
+function pcRow(p){const d=document.createElement('div'); d.className='pcr'; d.innerHTML=`<input class="pc-pct" inputmode="decimal" placeholder="%" aria-label="Percentual da comissão" value="${p&&p.pct!=null?String(p.pct).replace('.',','):''}"><select class="pc-q" aria-label="Momento">${MOMENTOS.map(m=>`<option ${p&&p.quando===m?'selected':''}>${m}</option>`).join('')}</select><input class="pc-d" type="date" aria-label="Data" value="${p&&p.data||''}"><button type="button" class="btn sm" aria-label="Remover parcela">×</button>`; d.querySelector('button').addEventListener('click',()=>{d.remove(); pcSum();}); d.addEventListener('input',pcSum); d.addEventListener('change',pcSum); $('pc-rows').appendChild(d);}
+function pcRead(){return [...document.querySelectorAll('#pc-rows .pcr')].map(r=>({pct:num(r.querySelector('.pc-pct').value),quando:r.querySelector('.pc-q').value,data:r.querySelector('.pc-d').value||''})).filter(p=>p.pct);}
+function pcSum(){const t=pcRead().reduce((a,p)=>a+p.pct,0), m=$('pc-sum'); m.className='msg'+(Math.abs(t-100)>0.01?' err':''); m.textContent=pcRead().length?`Soma: ${t.toLocaleString('pt-BR')}%`+(Math.abs(t-100)>0.01?' (precisa fechar 100%)':''):'';}
+function pcShow(list){$('pc-box').hidden=$('f-quando').value!=='Personalizado'; if(list){$('pc-rows').innerHTML=''; list.forEach(pcRow);} if(!$('pc-box').hidden&&!document.querySelector('#pc-rows .pcr')){pcRow({pct:50,quando:'Na assinatura do contrato'}); pcRow({pct:50,quando:'Na escritura'});} pcSum();}
+$('f-quando').addEventListener('change',()=>pcShow());
+$('pc-add').addEventListener('click',()=>{pcRow(); pcSum();});
+$('pc-5050').addEventListener('click',()=>pcShow([{pct:50,quando:'Na assinatura do contrato'},{pct:50,quando:'Na escritura'}]));
+function catHint(){const c=$('f-cor').value, h=$('f-cat-h'); if(!c){h.textContent='Preenchida pela categoria do corretor';return;} if(CAT[c])h.textContent=`${c.split(' ')[0]} é ${CATN[CAT[c]]}`+(+$('f-cat').value!==CAT[c]?' · alterado nesta venda':''); else h.textContent=c==='Kleverson Passos'?'Kleverson é sócio: escolha a parte desta venda':'Sem categoria cadastrada: escolha a parte';}
+$('f-cor').addEventListener('change',()=>{const c=$('f-cor').value; if(CAT[c])$('f-cat').value=String(CAT[c]); catHint();});
+$('f-cat').addEventListener('change',catHint);
+const FLAGS=[['matricula','Pendência na matrícula ou certidões'],['inventario','Vendedor em inventário'],['pj','Vendedor pessoa jurídica'],['permuta','Permuta'],['parcelado','Parcelado direto com o vendedor'],['procuracao','Assinatura por procuração']];
+$('f-flags').innerHTML=FLAGS.map(([k,t])=>`<label><input type="checkbox" data-flag="${k}"> ${t}</label>`).join('');
+/* etapas: id, nome, itens [id, texto, podeNA, grupo?] */
+const ET=[
+ {k:'proposta',n:'Proposta',d:'Proposta no modelo KP, assinada pela plataforma e cadastrada no Flip.',it:[['p1','Proposta preenchida no modelo da KP (valor, pagamento, sinal, validade de 15 dias, comissão)'],['p2','Aprovação da diretoria antes do envio (desconto acima do combinado ou comissão fora de 5%)',1],['p3','Enviada pela plataforma de assinatura pela conta da KP'],['p4','Assinada pelo diretor comercial (Arthur) primeiro, depois pelo comprador e pelo vendedor'],['p5','Negociação cadastrada no Flip e cliente em Formalização']]},
+ {k:'pasta',n:'Pasta aberta',d:'Administrativo abre a pasta da venda em até 1 dia útil.',it:[['a1','Pasta criada no drive (código do imóvel + sobrenome do comprador)'],['a2','Proposta assinada e relatório de auditoria salvos na pasta'],['a3','Dados das partes recebidos do corretor']]},
+ {k:'due',n:'Due diligence',d:'Documentos e certidões conferidos em até 7 dias úteis. Certidões valem 30 dias.',it:[
+   ['g','Comprador'],['c1','RG e CPF (ou CNH)'],['c2','Certidão de nascimento ou casamento; documentos do cônjuge',1],['c3','Comprovante de residência'],['c4','Comprovantes de renda',1],
+   ['g','Vendedor'],['v1','RG, CPF e certidão de estado civil; documentos do cônjuge'],['v2','Distribuição cível, fiscal e trabalhista (TJES, Justiça Federal, TRT 17ª)'],['v3','CNDT e certidão da Receita Federal'],['v4','Certidão de protestos'],['v5','PJ: contrato social e documentos de quem assina',1],['v6','PJ: CND do INSS e da Receita no CNPJ',1],
+   ['g','Imóvel'],['i1','Matrícula de inteiro teor com ônus e ações reais'],['i2','Certidão negativa de IPTU e carnê do ano'],['i3','Declaração de quitação do condomínio',1],['i4','Habite-se e averbação da construção',1],['i5','Terreno de marinha: certidão da SPU e laudêmio',1],['i6','Lançamento: memorial de incorporação e contrato-padrão',1]]},
+ {k:'sinal',n:'Sinal',d:'Só depois da due diligence limpa. Sinal direto na conta do vendedor, em até 10 dias úteis.',it:[['s1','Valor e conta do vendedor conferidos (nunca conta de corretor)'],['s2','Comprovante do sinal salvo na pasta']]},
+ {k:'contrato',n:'Contrato',d:'Minuta pelo modelo KP, revisão da Ana Paula, assinatura pela plataforma em até 15 dias úteis.',it:[['k1','Minuta montada no modelo da KP com os dados conferidos'],['k2','Revisão do contrato inteiro pela Ana Paula'],['k3','Revisão com a diretoria (caso de risco)','risk'],['k4','Enviado pela plataforma: comprador, vendedor, cônjuges, KP e 2 testemunhas'],['k5','Contrato assinado e relatório de auditoria na pasta'],['k6','Negociação finalizada no Flip com a data real de fechamento']]},
+ {k:'fin',n:'Financiamento',d:'Só quando o pagamento é financiado. O corretor acompanha o cliente; o administrativo controla os prazos.',it:[['f1','Avaliação do imóvel pelo banco'],['f2','Crédito aprovado'],['f3','Contrato bancário assinado']]},
+ {k:'escritura',n:'Escritura e registro',d:'Venda concluída só com a matrícula em nome do comprador.',it:[['e1','ITBI pago'],['e2','Escritura lavrada no cartório de notas (ou contrato bancário com força de escritura)'],['e3','Registro na matrícula em nome do comprador']]},
+ {k:'comissao',n:'Comissão',d:'Dividida na cabeça: o vendedor paga a parte da KP e a do corretor; cada um emite sua nota.',it:[['m1','Parte da KP recebida'],['m2','Parte do corretor paga pelo vendedor'],['m3','Parte do parceiro paga',1],['m4','Notas fiscais emitidas'],['m5','Recebimento anotado na negociação do Flip']]},
+ {k:'entrega',n:'Entrega',d:'Chaves com termo assinado e pós-venda.',it:[['n1','Termo de entrega das chaves assinado'],['n2','Titularidade de água, luz e condomínio trocada',1],['n3','NPS e pedido de indicação 30 dias depois']]}
+];
+const PRAZO={pasta:1,due:7,sinal:10,contrato:15};
+let DB=null, USER=null, ME=null, RO=false, VENDAS=[], LOADED=false, VIEW=null, NAMES={};
+const brl=v=>v==null||isNaN(v)?'—':'R$ '+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const mi=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':brl(v);
+const today=()=>{const d=new Date(Date.now()-3*36e5);return d.toISOString().slice(0,10);};
+const nowISO=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,16);
+const fmtD=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+(s.length>10?' '+s.slice(11,16):''):'—';
+const num=s=>{if(s==null)return null; const t=String(s).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'); const n=parseFloat(t); return isNaN(n)?null:n;};
+const digits=s=>String(s||'').replace(/\D/g,'');
+function fmtTel(s){const d=digits(s); if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`; if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`; return s||'';}
+function cpfOk(d){if(d.length!==11||/^(\d)\1+$/.test(d))return false; let s=0; for(let i=0;i<9;i++)s+=+d[i]*(10-i); let r=(s*10)%11%10; if(r!==+d[9])return false; s=0; for(let i=0;i<10;i++)s+=+d[i]*(11-i); r=(s*10)%11%10; return r===+d[10];}
+function cnpjOk(d){if(d.length!==14||/^(\d)\1+$/.test(d))return false; const c=n=>{const w=n===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2]; let s=0; for(let i=0;i<n;i++)s+=+d[i]*w[i]; const r=s%11; return r<2?0:11-r;}; return c(12)===+d[12]&&c(13)===+d[13];}
+function fmtDoc(s){const d=digits(s); if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'); if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'); return s||'';}
+function docOk(s){const d=digits(s); return !d||cpfOk(d)||cnpjOk(d);}
+function bdays(from,to){if(!from)return 0; let d=new Date(from+'T12:00:00'), e=new Date((to||today())+'T12:00:00'), n=0; while(d<e){d.setDate(d.getDate()+1); const w=d.getDay(); if(w>0&&w<6)n++;} return n;}
+function addB(from,n){let d=new Date(from+'T12:00:00'); while(n>0){d.setDate(d.getDate()+1); const w=d.getDay(); if(w>0&&w<6)n--;} return d.toISOString().slice(0,10);}
+const isRisk=v=>(v.valor||0)>5e6||FLAGS.some(([k])=>v.flags&&v.flags[k]);
+const finApplies=v=>v.pagamento==='Financiamento';
+function itemsOf(v,i){return ET[i].it.filter(x=>x[0]!=='g');}
+function itemNA(v,x){if(x[2]==='risk')return isRisk(v)?false:'auto'; return !!x[2];}
+function stOf(v,id){return (v.ck||{})[id]||'';}
+function etDone(v,i){if(ET[i].k==='fin'&&!finApplies(v))return true; return itemsOf(v,i).every(x=>{const s=stOf(v,x[0]); if(x[2]==='risk'&&!isRisk(v))return true; return s==='ok'||(s==='na'&&itemNA(v,x)===true);});}
+function progress(v){let tot=0,ok=0; ET.forEach((e,i)=>{if(e.k==='fin'&&!finApplies(v))return; itemsOf(v,i).forEach(x=>{if(x[2]==='risk'&&!isRisk(v))return; tot++; const s=stOf(v,x[0]); if(s==='ok'||s==='na')ok++;});}); return tot?ok/tot:0;}
+function curName(v){return v.etapa>=ET.length?'Concluída':ET[v.etapa].n;}
+function late(v){if(v.etapa>=ET.length||v.cancelada)return null; const d=bdays(v.aceite); for(const [k,lim] of Object.entries(PRAZO)){const i=ET.findIndex(e=>e.k===k); if(v.etapa<=i&&d>lim)return `${ET[i].n} passou do prazo de ${lim} dia${lim>1?'s':''} útil${lim>1?'eis':''}`.replace('útileis','úteis');} if(v.pagamento==='À vista'&&v.etapa<=6&&d>45)return 'Escritura e registro passou de 45 dias úteis'; return null;}
+function envAlerts(v){const out=[]; (v.env||[]).forEach(e=>{if(e.status!=='Enviado')return; const d=bdays(e.enviado.slice(0,10)); const corr=Math.floor((Date.parse(today())-Date.parse(e.enviado.slice(0,10)))/864e5); if(corr>15)out.push(`${e.doc} v${e.versao}: envelope passou de 15 dias`); else if(corr>=2)out.push(`${e.doc} v${e.versao}: ${corr} dias sem todas as assinaturas, reenviar lembrete`);}); return out;}
+function situ(v){if(v.cancelada)return ['Cancelada','r']; if(v.etapa>=ET.length)return ['Concluída','g']; if(v.pend&&v.pend.aberta)return ['Pendência','r']; const l=late(v); if(l)return ['Atrasada','w']; if(envAlerts(v).length)return ['Assinatura parada','w']; return ['No prazo','g'];}
+function comm(v){const tot=(v.valor||0)*(v.pct||5)/100, pp=(v.ppct||0)/100, cp=(v.cat||40)/100; const parc=tot*pp, cor=(tot-parc)*cp; return {tot,parc,cor,kp:tot-parc-cor};}
+const KP={nome:'Imobiliária KP',end:'Rua Aleixo Netto, 1702, Ed. Pier Aleixo, 2º piso, Praia do Canto, Vitória/ES',dir:'Arthur Fernandes'};
+const extenso=d=>{const m=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']; return `${+d.slice(8,10)} de ${m[+d.slice(5,7)-1]} de ${d.slice(0,4)}`;};
+function montarPDF(v,f){
+  const P=v.partes||{}; const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'}); const W=210, L=16, R=194, TW=R-L, G=8, CW=(TW-G)/2; let y=0;
+  const navy=[7,29,53], gold=[168,132,63], ink=[31,45,71], mut=[94,102,121];
+  const fs=n=>n*f, LH=n=>n*f;
+  doc.setFillColor(...navy); doc.rect(0,0,W,20,'F'); doc.setTextColor(201,165,92); doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.text('IMOBILIÁRIA KP',L,8.5); doc.setTextColor(245,242,236); doc.setFont('times','bold'); doc.setFontSize(15); doc.text('Proposta de compra de imóvel',L,15.5); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(201,207,218); doc.text(`Ref. ${v.imovel} · ${today().split('-').reverse().join('/')}`,R,15.5,{align:'right'}); y=27;
+  const sec=(t,x,w)=>{doc.setFont('helvetica','bold'); doc.setFontSize(fs(7.6)); doc.setTextColor(...gold); doc.text(t.toUpperCase(),x,y); doc.setDrawColor(...gold); doc.setLineWidth(.25); doc.line(x,y+1.3,x+w,y+1.3);};
+  const para=(t,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal'); doc.setFontSize(fs(o.s||8.6)); doc.setTextColor(...(o.c||ink)); const ls=doc.splitTextToSize(t,o.w||TW); ls.forEach(l=>{doc.text(l,o.x||L,y); y+=LH(o.lh||3.9);}); y+=o.after??LH(1);};
+  const kvCol=(rows,x,w,y0)=>{let yy=y0; const kw=24*f+6; rows.filter(r=>r[1]).forEach(([k,val])=>{doc.setFontSize(fs(8.4)); const ls=doc.splitTextToSize(String(val),w-kw); doc.setFont('helvetica','normal'); doc.setTextColor(...mut); doc.text(k,x,yy); doc.setTextColor(...ink); doc.setFont('helvetica','bold'); ls.forEach((l,i)=>doc.text(l,x+kw,yy+i*LH(3.8))); yy+=ls.length*LH(3.8)+LH(.8);}); return yy;};
+  const two=(t1,r1,t2,r2)=>{sec(t1,L,CW); sec(t2,L+CW+G,CW); const y0=y+LH(5.2); const a=kvCol(r1,L,CW,y0), b=kvCol(r2,L+CW+G,CW,y0); y=Math.max(a,b)+LH(2.2);};
+  para(`Pela presente, o PROPONENTE COMPRADOR abaixo qualificado apresenta ao VENDEDOR, por intermédio da ${KP.nome}, proposta para a compra do imóvel descrito a seguir, nas condições desta proposta.`,{after:LH(3)});
+  const pr=(nome,d,tel,mail)=>[['Nome',nome],['CPF/CNPJ',d?fmtDoc(d):''],['Telefone',fmtTel(tel)],['E-mail',mail||'']];
+  two('1. Comprador',pr(v.comprador,P.compDoc,P.compTel,P.compEmail),'2. Vendedor',pr(v.vendedor,P.vendDoc,P.vendTel,P.vendEmail));
+  const saldo=v.sinal?v.valor-v.sinal:null;
+  two('3. Imóvel',[['Código KP',v.imovel],['Descrição',v.desc],['Endereço',v.endereco],['Matrícula',v.matricula]],'4. Preço e pagamento',[['Preço total',brl(v.valor)],['Forma',v.pagamento],['Sinal',v.sinal?brl(v.sinal):''],['Saldo',saldo?brl(saldo):'']]);
+  if(v.condicoes){sec('5. Condições de pagamento e da negociação',L,TW); y+=LH(5); para(v.condicoes,{after:LH(2.2)});}
+  const n0=v.condicoes?6:5, c=comm(v);
+  sec(`${n0}. Intermediação e comissão`,L,TW); y+=LH(5);
+  let ct=`Intermediação da ${KP.nome}, representada pelo diretor comercial ${KP.dir}, com o corretor ${v.corretor}${v.parceiro?' em parceria com '+v.parceiro:''}. A comissão de corretagem é de ${v.pct||5}% sobre o preço total, ${brl(c.tot)}, devida pelo VENDEDOR pelo resultado útil e paga diretamente a cada beneficiário, que emite a própria nota fiscal.`;
+  if(v.quando==='Personalizado'&&(v.parcelasCom||[]).length) ct+=' Pagamento: '+v.parcelasCom.map(p=>`${String(p.pct).replace('.',',')}% (${brl(c.tot*p.pct/100)}) ${p.quando.toLowerCase()}${p.data?' em '+p.data.split('-').reverse().join('/'):''}`).join('; ')+'.';
+  else ct+=` Pagamento ${String(v.quando||'Na assinatura do contrato').toLowerCase()}.`;
+  if(v.comDesc)ct=`Intermediação da ${KP.nome}, representada pelo diretor comercial ${KP.dir}, com o corretor ${v.corretor}${v.parceiro?' em parceria com '+v.parceiro:''}. ${v.comDesc}`;
+  para(ct,{after:LH(2.2)});
+  sec(`${n0+1}. Condições gerais`,L,TW); y+=LH(5);
+  const cl=[`Validade: ${v.validade||15} dias corridos a contar da assinatura do diretor comercial; sem a assinatura de todos nesse prazo, a proposta perde o efeito.`,
+   'Documentos: o negócio depende da conferência, pela Imobiliária KP, dos documentos e certidões das partes e do imóvel. Havendo pendência que impeça a venda, a proposta se desfaz sem multa para nenhuma das partes.',
+   'Sinal: pago somente depois da conferência dos documentos, diretamente na conta do vendedor, como arras confirmatórias abatidas do preço.',
+   'Contrato: aceita a proposta, as partes assinam o contrato de compra e venda no modelo da Imobiliária KP, com prazos, posse, despesas e penalidades.',
+   'Despesas: ITBI, escritura e registro são do comprador; IPTU e condomínio até a entrega das chaves são do vendedor, salvo acordo diferente acima.',
+   'Assinatura eletrônica e dados: as partes aceitam a assinatura eletrônica desta proposta, com o relatório de auditoria da plataforma, e o uso dos seus dados só para esta negociação.'];
+  cl.forEach((t,i)=>para(`${n0+1}.${i+1}. ${t}`,{s:8,lh:3.6,after:LH(.8)}));
+  y+=LH(2); para(`Vitória/ES, ${extenso(today())}. Assinaturas nesta ordem:`,{after:0});
+  const sw=(TW-2*G)/3; const ys=Math.max(y+LH(14),y+10);
+  [[KP.dir,`Diretor comercial · ${KP.nome}`],[v.comprador,'Comprador'+(P.compDoc?' · '+fmtDoc(P.compDoc):'')],[v.vendedor,'Vendedor'+(P.vendDoc?' · '+fmtDoc(P.vendDoc):'')]].forEach(([n,r],i)=>{const x=L+i*(sw+G); doc.setDrawColor(...mut); doc.setLineWidth(.25); doc.line(x,ys,x+sw,ys); doc.setFont('helvetica','bold'); doc.setFontSize(fs(8.4)); doc.setTextColor(...ink); doc.splitTextToSize(`${i+1}. ${n}`,sw).slice(0,2).forEach((l,k)=>doc.text(l,x,ys+4.2+k*3.6)); doc.setFont('helvetica','normal'); doc.setFontSize(fs(7.4)); doc.setTextColor(...mut); doc.splitTextToSize(r,sw).slice(0,2).forEach((l,k)=>doc.text(l,x,ys+(n.length>32?11.6:8)+k*3.2));});
+  y=ys+16;
+  doc.setDrawColor(225,220,210); doc.line(L,287,R,287); doc.setFontSize(7); doc.setTextColor(...mut); doc.setFont('helvetica','normal'); doc.text(`${KP.nome} · ${KP.end}`,L,291.5);
+  return {doc,fits:y<=284};
+}
+function fillFrom(v){const set=(i,val)=>{$(i).value=val??'';};
+  set('f-imovel',v&&v.imovel); set('f-desc',v&&v.desc); set('f-valor',v&&v.valor?Number(v.valor).toLocaleString('pt-BR'):''); set('f-pag',v&&v.pagamento||'À vista'); set('f-aceite',v&&v.aceite||today()); set('f-comp',v&&v.comprador); set('f-vend',v&&v.vendedor); const P=v&&v.partes||{}; set('f-ctel',P.compTel&&fmtTel(P.compTel)); set('f-cmail',P.compEmail); set('f-ccpf',P.compDoc&&fmtDoc(P.compDoc)); set('f-vtel',P.vendTel&&fmtTel(P.vendTel)); set('f-vmail',P.vendEmail); set('f-vcpf',P.vendDoc&&fmtDoc(P.vendDoc)); set('f-tipo',v&&v.tipo||'Imóvel de terceiros'); set('f-end',v&&v.endereco); set('f-mat',v&&v.matricula); set('f-sinal',v&&v.sinal?Number(v.sinal).toLocaleString('pt-BR'):''); set('f-val',String(v&&v.validade||15)); set('f-cond',v&&v.condicoes); corOpts('f-cor','Escolha o corretor',v&&v.corretor); corOpts('f-parc','Sem parceiro',v&&v.parceiro); set('f-pct',String(v&&v.pct||5)); set('f-cat',String(v&&v.cat||40)); set('f-ppct',v&&v.ppct?String(v.ppct):''); set('f-quando',v&&v.quando||'Na assinatura do contrato'); pcShow(v&&v.parcelasCom||[]); set('f-obs',v&&v.obs); set('f-cdesc',v&&v.comDesc); catHint();
+  document.querySelectorAll('[data-flag]').forEach(b=>b.checked=!!(v&&v.flags&&v.flags[b.dataset.flag])); $('fm-msg').textContent='';}
+function readForm(){
+  const val=num($('f-valor').value); const req=[['f-imovel','código do imóvel'],['f-comp','nome do comprador'],['f-vend','nome do vendedor'],['f-cor','corretor'],['f-aceite','data da proposta']].filter(([i])=>!$(i).value.trim());
+  const telBad=[['f-ctel','telefone do comprador'],['f-vtel','telefone do vendedor']].filter(([i])=>{const n=digits($(i).value).length; return n<10||n>13;});
+  if(req.length||!val||telBad.length)return {err:'Falta: '+[...req.map(r=>r[1]),...(val?[]:['valor']),...telBad.map(r=>r[1]+' com DDD')].join(', ')+'.'};
+  const docBad=[['f-ccpf','CPF/CNPJ do comprador'],['f-vcpf','CPF/CNPJ do vendedor']].filter(([i])=>!docOk($(i).value));
+  const mailBad=[['f-cmail','e-mail do comprador'],['f-vmail','e-mail do vendedor']].filter(([i])=>{const t=$(i).value.trim(); return t&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);});
+  const pcs=$('f-quando').value==='Personalizado'?pcRead():null;
+  if(pcs){const t=pcs.reduce((a,p)=>a+p.pct,0); if(!pcs.length||Math.abs(t-100)>0.01)return {err:'As parcelas da comissão precisam somar 100%.'}; if(pcs.some(p=>p.quando==='Em data combinada'&&!p.data))return {err:'Coloque a data das parcelas em data combinada.'};}
+  if(docBad.length||mailBad.length)return {err:'Confira: '+[...docBad,...mailBad].map(r=>r[1]).join(', ')+'.'};
+  const flags={}; document.querySelectorAll('[data-flag]').forEach(b=>{if(b.checked)flags[b.dataset.flag]=true;});
+  return {d:{imovel:$('f-imovel').value.trim().toUpperCase(),desc:$('f-desc').value.trim(),valor:val,pagamento:$('f-pag').value,aceite:$('f-aceite').value,comprador:$('f-comp').value.trim(),vendedor:$('f-vend').value.trim(),tipo:$('f-tipo').value,corretor:$('f-cor').value.trim(),parceiro:$('f-parc').value.trim(),pct:+$('f-pct').value,cat:+$('f-cat').value,ppct:num($('f-ppct').value)||0,quando:$('f-quando').value,parcelasCom:pcs||[],endereco:$('f-end').value.trim(),matricula:$('f-mat').value.trim(),sinal:num($('f-sinal').value)||null,validade:parseInt($('f-val').value)||15,condicoes:$('f-cond').value.trim(),comDesc:$('f-cdesc').value.trim(),flags,obs:$('f-obs').value.trim(),partes:{compTel:digits($('f-ctel').value),compEmail:$('f-cmail').value.trim(),compDoc:digits($('f-ccpf').value),vendTel:digits($('f-vtel').value),vendEmail:$('f-vmail').value.trim(),vendDoc:digits($('f-vcpf').value)}}};
+}
+const HOOK_PROP='https://hooks.zapier.com/hooks/catch/29518926/eNcBp4Z6FWSPr6WX/';
+/* código da proposta: KP1.<base64url do JSON> */
+function encProp(d){const b=new TextEncoder().encode(JSON.stringify(d)); let bin=''; b.forEach(x=>bin+=String.fromCharCode(x)); return 'KP1.'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function decProp(txt){const m=String(txt||'').replace(/\s+/g,'').match(/KP1\.([A-Za-z0-9_-]+)/); if(!m)return null; try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4)b+='='; const bin=atob(b); const u=Uint8Array.from(bin,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(u));}catch(_){return null;}}
+
+let LAST=null, REV=false;
+$('ed-go').addEventListener('click',()=>{const d=decProp($('ed-txt').value), m=$('ed-msg'); if(!d){m.className='msg err'; m.textContent='Não achei o código KP1. no texto colado. Cole a mensagem inteira que você mandou.'; return;} fillFrom(d); REV=true; $('ed-txt').value=''; m.className='msg'; m.textContent=`Proposta ${d.imovel} carregada. Altere o que precisar e clique em Enviar proposta corrigida.`; $('fm-go').textContent='Enviar proposta corrigida'; $('f-valor').focus();});
+function msgText(d){const P=d.partes||{}, c=comm(d); const L=[];
+  L.push(`*Proposta KP · ${d.imovel}*${REV?' · VERSÃO CORRIGIDA':''} (${d.aceite.split('-').reverse().join('/')})`); if(REV)L.push('Substitui a proposta enviada antes para este imóvel e comprador.');
+  L.push(`Corretor: ${d.corretor}${d.parceiro?' + '+d.parceiro:''}`);
+  L.push(`Imóvel: ${[d.desc,d.endereco].filter(Boolean).join(' · ')||d.imovel}`);
+  L.push(`Valor: ${brl(d.valor)} · ${d.pagamento}${d.sinal?' · sinal '+brl(d.sinal):''}`);
+  L.push(`Comprador: ${d.comprador} · ${fmtTel(P.compTel)}`);
+  L.push(`Vendedor: ${d.vendedor} · ${fmtTel(P.vendTel)}`);
+  L.push(`Comissão: ${d.pct}% (${brl(c.tot)})${d.comDesc?' · '+d.comDesc:''}`);
+  const f=[!P.compDoc&&'CPF comprador',!P.compEmail&&'e-mail comprador',!P.vendDoc&&'CPF vendedor',!P.vendEmail&&'e-mail vendedor'].filter(Boolean); if(f.length)L.push(`Falta para o ZapSign: ${f.join(', ')}`);
+  L.push(''); L.push('Código para importar no Sistema de Vendas KP:'); L.push(encProp(d));
+  return L.join('\n');}
+$('fm').addEventListener('submit',ev=>{ev.preventDefault(); const m=$('fm-msg'); m.className='msg'; const r=readForm(); if(r.err){m.className='msg err'; m.textContent=r.err; return;}
+  LAST=r.d; $('res-txt').value=msgText(r.d); $('res-msg').textContent='';
+  const btn=$('fm-go'), lab=btn.textContent; btn.disabled=true; btn.textContent='Enviando…';
+  const pid=(String(r.d.imovel||'KP')+'-'+String(r.d.comprador||'').split(' ')[0]+(REV?'-rev':'')+'-'+Date.now().toString(36)).normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'').slice(0,70);
+  const fim=ok=>{btn.disabled=false; btn.textContent=lab; $('res-ok').hidden=!ok; $('res-fbt').textContent=ok?'Cópia da proposta (só para o seu registro; não precisa mandar).':'Não consegui enviar automaticamente (verifique a internet). Copie a mensagem e mande para o Arthur no WhatsApp, (27) 98152-6000.'; $('v-nova').hidden=true; $('v-res').hidden=false; scrollTo(0,0);};
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),15000);
+  fetch(HOOK_PROP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({id:pid,code:encProp(r.d)}).toString(),signal:ctl.signal}).then(()=>{clearTimeout(to); fim(true);}).catch(()=>{clearTimeout(to); fim(false);});});
+$('fm-clear').addEventListener('click',()=>{REV=false; $('fm-go').textContent='Enviar proposta'; $('ed-msg').textContent=''; fillFrom(null); scrollTo(0,0);});
+$('res-back').addEventListener('click',()=>{$('v-res').hidden=true; $('v-nova').hidden=false;});
+$('res-new').addEventListener('click',()=>{LAST=null; REV=false; $('fm-go').textContent='Enviar proposta'; $('ed-msg').textContent=''; fillFrom(null); $('v-res').hidden=true; $('v-nova').hidden=false; scrollTo(0,0);});
+$('res-copy').addEventListener('click',()=>{const t=$('res-txt'), m=$('res-msg'); const done=()=>{m.className='msg'; m.textContent='Mensagem copiada. Cole no WhatsApp do Arthur.';}; const fb=()=>{t.focus(); t.select(); m.className='msg'; m.textContent='Texto selecionado: use Ctrl+C (ou Cmd+C) para copiar.';}; try{navigator.clipboard.writeText(t.value).then(done,fb);}catch(_){fb();}});
+let DL=null;
+$('res-pdf').addEventListener('click',async()=>{const m=$('res-msg'); if(!LAST||!window.jspdf||!DL)return; let doc=null; for(const f of [1,.94,.88,.82,.76,.7]){const r=montarPDF(LAST,f); doc=r.doc; if(r.fits)break;} try{await DL.save({filename:`Proposta ${LAST.imovel} - ${LAST.comprador.split(' ')[0]} - ${today().split('-').reverse().join('-')}.pdf`,data:doc.output('blob')}); m.className='msg'; m.textContent='PDF salvo.';}catch(e){m.className='msg'+(e&&e.code==='declined'?'':' err'); m.textContent=e&&e.code==='declined'?'Download cancelado.':'Não foi possível baixar o PDF aqui; o Arthur gera pelo sistema.';}});
+fillFrom(null);
+(async()=>{try{DL=await window.claude?.use?.('downloads');}catch(_){} if(!DL)DL={save:async({filename,data})=>{const u=URL.createObjectURL(data), a=document.createElement('a'); a.href=u; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);}}; if(window.jspdf)$('res-pdf').hidden=false;})();
+</script>
+<script>
+/* Ficha do contrato (05/12/2026): o Painel do Corretor gera o link #ficha-<hex> com venda, papel e nome.
+   O cliente preenche e devolve um código KC1. ao corretor, que importa no Painel. Nada fica salvo aqui. */
+(function(){
+  let F=null;
+  function ler(){const h=(location.hash||'').slice(1); const m=h.match(/^ficha-([A-Za-z0-9]+)-(c|v)-(\d+)-([a-z0-9]+)(?:-([A-Za-z0-9_-]+))?$/); if(!m)return null; return {im:m[1].toUpperCase(),pa:m[2]==='v'?'vendedor':'comprador',i:+m[3],v:m[4],n:'',c:'',pz:m[5]?'https://imobiliariakpcombr-my.sharepoint.com/:f:/g/personal/arthur_fernandes_imobiliariakp_com_br/'+m[5]:''};}
+  const DOCS={pf:[['id','RG e CPF (ou CNH)'],['res','Comprovante de residência recente']],pj:[['cs','Contrato social e última alteração'],['cnpj','Cartão CNPJ'],['rep','RG e CPF de quem assina pela empresa'],['proc','Procuração, se quem assina não for sócio']]};
+  function docsDe(){const t=$('fi-tipo').value, ec=$('fi-ec').value; const L=[...DOCS[t]]; if(t==='pf'){if(/Casad|União/.test(ec))L.push(['cas',/União/.test(ec)?'Declaração ou escritura de união estável':'Certidão de casamento (e pacto antenupcial, se houver)'],['cj','RG e CPF do cônjuge']); else if(/Divorc|Separad/.test(ec))L.push(['div','Certidão de casamento com averbação do divórcio']); else if(/Viúv/.test(ec))L.push(['obi','Certidão de casamento e de óbito do cônjuge']); else L.push(['nasc','Certidão de nascimento']);} if(F&&F.pa==='vendedor')L.push(['mat','Matrícula do imóvel (se tiver)'],['iptu','IPTU do ano'],['cond','Declaração de quitação do condomínio']); return L;}
+  function ajusta(){const pj=$('fi-tipo').value==='pj', ec=$('fi-ec').value; document.querySelectorAll('.fi-pf').forEach(e=>e.hidden=pj); document.querySelectorAll('.fi-pj').forEach(e=>e.hidden=!pj); document.querySelectorAll('.fi-cj').forEach(e=>e.hidden=pj||!/Casad|União/.test(ec)); document.querySelectorAll('.fi-cas').forEach(e=>e.hidden=pj||!/Casad/.test(ec)); document.querySelectorAll('.fi-vd').forEach(e=>e.hidden=!(F&&F.pa==='vendedor'));
+    $('fi-nome-l').textContent=pj?'Razão social *':'Nome completo *'; $('fi-doc-l').textContent=pj?'CNPJ *':'CPF *'; $('fi-end-l').textContent=pj?'Endereço da sede, com CEP':'Endereço completo, com CEP';
+    const marc=new Set([...document.querySelectorAll('#fi-docs input:checked')].map(i=>i.value)); $('fi-docs').innerHTML=docsDe().map(([k,t])=>`<div class="fidoc"><label><input type="checkbox" value="${k}" ${marc.has(k)?'checked':''}> ${esc(t)}</label>${F&&F.pz?`<a class="btn sm" href="${esc(F.pz)}" target="_blank" rel="noopener" data-k="${k}">Enviar arquivo</a>`:''}</div>`).join(''); document.querySelectorAll('#fi-docs a[data-k]').forEach(a=>a.addEventListener('click',()=>{const c=document.querySelector(`#fi-docs input[value="${a.dataset.k}"]`); if(c)c.checked=true;}));}
+  function abre(){F=ler(); if(!F)return false; $('v-nova').hidden=true; $('v-res').hidden=true; $('v-fres').hidden=true; $('v-ficha').hidden=false;
+    document.querySelector('.band h1').textContent='Ficha para o contrato'; document.querySelector('.band .lead').textContent='Imobiliária KP · seus dados para o contrato de compra e venda';
+    $('fi-t').textContent=`Ficha do ${F.pa==='vendedor'?'vendedor':'comprador'} · ${F.im||''}`; $('fi-s').textContent=`Preencha os seus dados como estão nos documentos. Nome, ${'CPF'} e e-mail são obrigatórios; o resto, se não souber agora, deixe em branco.`;
+    $('fi-nome').value=F.n||''; $('fi-pz').innerHTML=F.pz?'Para cada documento, clique em <b>Enviar arquivo</b>: abre a pasta segura da Imobiliária KP, onde você escolhe o arquivo (PDF ou foto) e coloca o seu nome. Não precisa de login. O documento fica marcado como enviado.':'Mande os documentos (PDF ou foto) ao seu corretor e marque abaixo o que já mandou.'; ajusta(); scrollTo(0,0); return true;}
+  $('fi-tipo').addEventListener('change',ajusta); $('fi-ec').addEventListener('change',ajusta);
+  const enc=d=>{const b=new TextEncoder().encode(JSON.stringify(d)); let bin=''; b.forEach(x=>bin+=String.fromCharCode(x)); return 'KC1.'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+  $('fi').addEventListener('submit',ev=>{ev.preventDefault(); const m=$('fi-msg'); m.className='msg err'; const g=i=>$(i).value.trim(), pj=$('fi-tipo').value==='pj', d=digits(g('fi-doc'));
+    if(!g('fi-nome')||!d||!g('fi-mail')){m.textContent='Preencha nome, '+(pj?'CNPJ':'CPF')+' e e-mail.'; return;} if(pj?!cnpjOk(d):!cpfOk(d)){m.textContent='Confira o '+(pj?'CNPJ':'CPF')+'.'; return;} if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('fi-mail'))){m.textContent='Confira o e-mail.'; return;} if(!$('fi-lgpd').checked){m.textContent='Marque a autorização de uso dos dados.'; return;}
+    const p={tipo:pj?'pj':'pf',nome:g('fi-nome'),doc:d,end:g('fi-end'),email:g('fi-mail'),tel:digits(g('fi-tel'))};
+    if(pj)Object.assign(p,{repNome:g('fi-rn'),repDoc:digits(g('fi-rd')),repCargo:g('fi-rc')}); else Object.assign(p,{nac:g('fi-nac'),ec:g('fi-ec'),regime:/Casad/.test(g('fi-ec'))?g('fi-reg'):'',prof:g('fi-prof'),rg:g('fi-rg'),rgOrg:g('fi-rgo')}, /Casad|União/.test(g('fi-ec'))?{cjNome:g('fi-cn'),cjDoc:digits(g('fi-cd')),cjNac:g('fi-cnac'),cjProf:g('fi-cp'),cjRg:g('fi-crg')}:{});
+    const out={v:F.v,i:F.i,pa:F.pa,p,docs:[...document.querySelectorAll('#fi-docs input:checked')].map(i=>i.value),em:new Date().toISOString()}; if(F.pa==='vendedor')out.conta={titular:g('fi-bt'),titDoc:digits(g('fi-btd')),banco:g('fi-bb'),ag:g('fi-ba'),conta:g('fi-bc'),pix:g('fi-bp')};
+    const t=`*Ficha para o contrato · ${F.im||''}*\n${F.pa==='vendedor'?'Vendedor':'Comprador'}: ${p.nome}\nDocumentos enviados: ${out.docs.length}\n\nCódigo para o Painel do Corretor KP:\n${enc(out)}`;
+    $('fres-txt').value=t; $('fres-wa').href='https://wa.me/?text='+encodeURIComponent(t); $('v-ficha').hidden=true; $('v-fres').hidden=false; $('fres-msg').textContent=''; scrollTo(0,0);});
+  $('fres-back').addEventListener('click',()=>{$('v-fres').hidden=true; $('v-ficha').hidden=false;});
+  $('fres-copy').addEventListener('click',()=>{const t=$('fres-txt'), m=$('fres-msg'); const fb=()=>{t.focus(); t.select(); m.textContent='Texto selecionado: copie com Ctrl+C (ou Cmd+C).';}; try{navigator.clipboard.writeText(t.value).then(()=>{m.textContent='Mensagem copiada. Cole no WhatsApp do seu corretor.';},fb);}catch(_){fb();}});
+  if(!abre())addEventListener('hashchange',()=>abre()); else addEventListener('hashchange',()=>abre());
+})();
+</script>
+</body></html>
