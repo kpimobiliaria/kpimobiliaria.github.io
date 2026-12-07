@@ -129,6 +129,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 @media (max-width:560px){.pr{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.f.w2{grid-column:auto}.flags{grid-template-columns:1fr}}
 .kp-logo{height:44px;width:auto;display:block}@media(max-width:420px){.kp-logo{height:36px}}
 .band{background:#1F1E1C!important;color:#F2EEE6!important}.band h1,.band .lead,.band .eb{color:#F2EEE6!important}
+#f-cbrk:not([hidden]){display:grid}
 </style>
 </head><body>
 <header class="band"><div class="in" style="padding-block:22px 22px;gap:14px">
@@ -169,11 +170,12 @@ td small{display:block;color:var(--muted);font-size:12px}
       <div class="f"><label for="f-vcpf">CPF ou CNPJ</label><input id="f-vcpf" inputmode="numeric" autocomplete="off"></div></div>
       <div class="f w3 grp-h">Corretores e comissão</div>
       <div class="f"><label for="f-cor">Corretor da venda</label><select id="f-cor" required></select></div>
-      <div class="f"><label for="f-parc">Corretor parceiro (se houver)</label><input id="f-parc" list="dl-parc" autocomplete="off" placeholder="Corretor da KP ou parceiro externo"><datalist id="dl-parc"></datalist><small>Escolha da lista ou digite o nome do parceiro de fora da KP</small></div>
+      <div class="f"><label for="f-parc">Corretor ou imobiliária parceira (se houver)</label><input id="f-parc" list="dl-parc" autocomplete="off" placeholder="Corretor da KP ou parceiro externo"><datalist id="dl-parc"></datalist><small>Escolha da lista ou digite o nome (corretor ou imobiliária de fora da KP)</small></div>
       <div class="f"><label for="f-pct">Comissão</label><select id="f-pct"><option value="5">5% do valor</option><option value="4">4% do valor</option><option value="6">6% do valor</option><option value="g">Valor global (R$)</option></select><small id="f-pct-h">Comissão total: —</small></div>
       <div class="f" id="f-cval-box" hidden><label for="f-cval">Valor global da comissão (R$)</label><input id="f-cval" inputmode="decimal" placeholder="Ex.: 100.000"><small>Total combinado da comissão, somando KP, corretor e parceiro</small></div>
       <div class="f"><label for="f-cat">Parte do corretor (% da comissão)</label><select id="f-cat"><option value="30">Bronze · 30%</option><option value="40" selected>Prata · 40%</option><option value="45">Ouro · 45%</option><option value="50">Black · 50%</option></select><small id="f-cat-h">Preenchida pela categoria do corretor</small></div>
-      <div class="f"><label for="f-ppct">Parte do parceiro (% da comissão)</label><input id="f-ppct" inputmode="decimal" placeholder="0"><small>Combinada por escrito antes da proposta</small></div>
+      <div class="f"><label for="f-ppct">Parte do parceiro</label><div style="display:flex;gap:8px"><input id="f-ppct" inputmode="decimal" placeholder="% da comissão" aria-label="Parte do parceiro em % da comissão" style="min-width:0;flex:1"><input id="f-pval" inputmode="decimal" placeholder="ou em R$" aria-label="Parte do parceiro em reais" style="min-width:0;flex:1"></div><small>Em % da comissão ou em R$. Combinada por escrito antes da proposta</small></div>
+      <div class="f w3" id="f-cbrk" style="gap:3px;background:color-mix(in srgb,var(--line) 35%,transparent);border-radius:8px;padding:10px 12px;font-size:13.5px" hidden></div>
       <div class="f"><label for="f-quando">Cobrança da comissão</label><select id="f-quando"><option>Na assinatura do contrato</option><option>Na escritura</option><option>Personalizado</option></select></div>
       <div class="f w3" id="pc-box" hidden><span class="lbl">Forma combinada na negociação (parcelas da comissão)</span>
         <div id="pc-rows" style="display:grid;gap:8px"></div>
@@ -292,7 +294,13 @@ const today=()=>{const d=new Date(Date.now()-3*36e5);return d.toISOString().slic
 const nowISO=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,16);
 const fmtD=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+(s.length>10?' '+s.slice(11,16):''):'—';
 const pctF=v=>(+v.pct||5).toLocaleString('pt-BR',{maximumFractionDigits:2});
-function cvShow(){const g=$('f-pct').value==='g', b=$('f-cval-box'); if(b)b.hidden=!g; const val=num($('f-valor').value)||0, h=$('f-pct-h'); if(!h)return; if(g){const t=num($('f-cval').value)||0; h.textContent=t&&val?`= ${(t/val*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% do valor do imóvel`:'Digite o valor global ao lado';} else {h.textContent=val?`Comissão total: R$ ${(val*(+$('f-pct').value)/100).toLocaleString('pt-BR',{maximumFractionDigits:0})}`:'Comissão total: —';}}
+function totCom(){const val=num($('f-valor').value)||0; return $('f-pct').value==='g'?(num($('f-cval').value)||0):val*(+$('f-pct').value)/100;}
+function cvBrk(){const b=$('f-cbrk'); if(!b)return; const t=totCom(); if(!(t>0)){b.hidden=true;return;} const pp=(num($('f-ppct').value)||0)/100, cp=/kleverson/i.test($('f-cor').value)?0:(+$('f-cat').value||40)/100, parc=t*pp, cor=(t-parc)*cp, kp=t-parc-cor, R=x=>'R$ '+Math.round(x).toLocaleString('pt-BR'); b.hidden=false; b.innerHTML=`<div><b>Comissão total: ${R(t)}</b></div>${parc>0?`<div>Parceiro${$('f-parc').value.trim()?' ('+esc0($('f-parc').value.trim())+')':''}: ${R(parc)}</div>`:''}<div><b>Fica na KP: ${R(t-parc)}</b> ${cp?`· corretor ${R(cor)} e imobiliária ${R(kp)}`:'· venda do Kleverson, 100% KP'}</div>`;}
+const esc0=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cvShow(){{const t=totCom(), v=num($('f-pval').value); if(v>0&&t>0)$('f-ppct').value=String(+(v/t*100).toFixed(6)).replace('.',',');} setTimeout(cvBrk,0);const g=$('f-pct').value==='g', b=$('f-cval-box'); if(b)b.hidden=!g; const val=num($('f-valor').value)||0, h=$('f-pct-h'); if(!h)return; if(g){const t=num($('f-cval').value)||0; h.textContent=t&&val?`= ${(t/val*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% do valor do imóvel`:'Digite o valor global ao lado';} else {h.textContent=val?`Comissão total: R$ ${(val*(+$('f-pct').value)/100).toLocaleString('pt-BR',{maximumFractionDigits:0})}`:'Comissão total: —';}}
+document.getElementById('f-pval').addEventListener('input',()=>{const t=totCom(), v=num($('f-pval').value); $('f-ppct').value=t>0&&v>0?String(+(v/t*100).toFixed(6)).replace('.',','):''; cvBrk();});
+document.getElementById('f-ppct').addEventListener('input',()=>{$('f-pval').value=''; cvBrk();});
+['f-cat','f-cor','f-parc'].forEach(k=>{const e=document.getElementById(k); if(e){e.addEventListener('change',()=>setTimeout(cvBrk,0)); e.addEventListener('input',()=>setTimeout(cvBrk,0));}});
 ['f-pct','f-cval','f-valor'].forEach(k=>{const e=document.getElementById(k); if(e){e.addEventListener('input',()=>cvShow()); e.addEventListener('change',()=>cvShow());}});
 const num=s=>{if(s==null)return null; const t=String(s).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'); const n=parseFloat(t); return isNaN(n)?null:n;};
 const digits=s=>String(s||'').replace(/\D/g,'');
@@ -384,7 +392,7 @@ function msgText(d){const P=d.partes||{}, c=comm(d); const L=[];
   L.push(`Valor: ${brl(d.valor)} · ${d.pagamento}${d.sinal?' · sinal '+brl(d.sinal):''}`);
   L.push(`Comprador: ${d.comprador} · ${fmtTel(P.compTel)}`);
   L.push(`Vendedor: ${d.vendedor} · ${fmtTel(P.vendTel)}`);
-  L.push(`Comissão: ${+d.comTot>0?`${brl(c.tot)} (valor global, ${pctF(d)}%)`:`${pctF(d)}% (${brl(c.tot)})`}${d.comDesc?' · '+d.comDesc:''}`);
+  L.push(`Comissão: ${+d.comTot>0?`${brl(c.tot)} (valor global, ${pctF(d)}%)`:`${pctF(d)}% (${brl(c.tot)})`}${d.comDesc?' · '+d.comDesc:''}`); if(+d.ppct>0)L.push(`Divisão da comissão: parceiro${d.parceiro?' ('+d.parceiro+')':''} ${brl(c.parc)} · fica na KP ${brl(c.tot-c.parc)}`);
   const f=[!P.compDoc&&'CPF comprador',!P.compEmail&&'e-mail comprador',!P.vendDoc&&'CPF vendedor',!P.vendEmail&&'e-mail vendedor'].filter(Boolean); if(f.length)L.push(`Falta para o ZapSign: ${f.join(', ')}`);
   L.push(''); L.push('Código para importar no Sistema de Vendas KP:'); L.push(encProp(d));
   return L.join('\n');}
